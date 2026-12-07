@@ -1,0 +1,152 @@
+<!DOCTYPE html> 
+<html lang="pt-BR"> 
+<head>
+    <meta charset="UTF-8"> 
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">  <title>TechStore - Produtos</title> 
+<style>
+    body {
+ font-family: Arial;
+ margin: 30px;
+ background: #f2f2f2;
+ }
+ .container {
+ max-width: 800px;
+ margin: auto;
+ background: white;
+ padding: 25px;
+ border-radius: 8px;
+ }
+ input, button {
+ padding: 10px;
+ margin: 5px;
+ }
+ button {
+ cursor: pointer;
+ }
+ li {
+ margin: 12px 0;
+ padding: 10px;
+ background: #eee;
+ }
+    </style>
+</head>
+<body>
+<div class="container">
+  <h3>Cadastro de Produtos</h3>
+  <input type="text" id="nome" placeholder="Nome do produto">
+  <input type="number" id="preco" placeholder="Preço">
+  <input type="text" id="categoria" placeholder="Categoria">
+  <button onclick="cadastrar()" id="botao">Cadastrar</button>
+  <button onclick="limpar()">Limpar</button>
+
+  <h3>Produtos cadastrados: <span id="contador">0</span></h3>
+  <input type="text" id="pesquisa" placeholder="Pesquisar por nome" oninput="mostrarProdutos()">
+  <button onclick="ordenar()">Ordenar por preço</button>
+  <ul id="lista"></ul>
+</div>
+
+<script>
+let produtos = [];
+let posicaoEdicao = -1; //  criamos o botão Editar, a função editar() e a variável posicaoEdicao.
+
+
+
+// criamos salvarProdutos() e carregarProdutos(), usando LocalStorage, JSON.stringify() e JSON.parse().
+function salvarProdutos() {
+  localStorage.setItem("produtos", JSON.stringify(produtos));
+}
+
+function carregarProdutos() {
+  let dados = localStorage.getItem("produtos");
+  produtos = dados ? JSON.parse(dados) : [];
+}
+
+//em cadastrar(), adicionamos trim(), um if que verifica os campos, alert() e return.
+function cadastrar() {
+  let nome = document.getElementById("nome").value.trim();
+  let preco = document.getElementById("preco").value;
+  let categoria = document.getElementById("categoria").value.trim();
+
+  // Validar o Produto
+  if (nome == "" || preco == "" || categoria == "") {
+    alert("Preencha todos os campos.");
+    return;
+  }
+  if (Number(preco) <= 0) { //adicionamos um if que bloqueia preço menor ou igual a zero.
+    alert("O preço deve ser maior que zero.");
+    return;
+  }
+
+  let produto = { nome: nome, preco: Number(preco), categoria: categoria };
+
+  if (posicaoEdicao == -1) {
+    produtos.push(produto);
+    //novo produto cadastrado
+    alert("Produto cadastrado!");
+  } else {
+    //produto sendo editado
+    produtos[posicaoEdicao] = produto;
+    alert("Produto atualizado!");
+  }
+
+  salvarProdutos();
+  limpar();
+  mostrarProdutos();
+}
+
+function mostrarProdutos() {
+  let lista = document.getElementById("lista");
+  let busca = document.getElementById("pesquisa").value;
+  lista.innerHTML = "";
+
+  produtos.forEach((produto, index) => {
+    if (produto.nome.includes(busca)) { //criamos o campo de pesquisa e usamos includes() em mostrarProdutos().
+      let item = document.createElement("li");
+      item.textContent = produto.nome + " - R$ " + Number(produto.preco) + " - " + produto.categoria;
+      item.innerHTML +=
+        ' <button onclick="editar(' + index + ')">Editar</button>' +
+        ' <button onclick="excluir(' + index + ')">Excluir</button>';
+      lista.appendChild(item);
+    }
+  });
+
+  document.getElementById("contador").textContent = produtos.length; //Contador de produtos, usando produtos.length.
+}
+
+function editar(index) {
+  document.getElementById("nome").value = produtos[index].nome;
+  document.getElementById("preco").value = produtos[index].preco;
+  document.getElementById("categoria").value = produtos[index].categoria;
+  document.getElementById("botao").textContent = "Salvar alterações";
+  posicaoEdicao = index;
+}
+
+function excluir(index) {
+  if (confirm("Deseja excluir este produto?")) {
+    produtos.splice(index, 1);
+    salvarProdutos();
+    limpar();
+    mostrarProdutos();
+  }
+}
+
+function limpar() {
+  document.getElementById("nome").value = "";
+  document.getElementById("preco").value = "";
+  document.getElementById("categoria").value = "";
+  document.getElementById("botao").textContent = "Cadastrar";
+  posicaoEdicao = -1;
+}
+
+function ordenar() {
+  produtos.sort((a, b) => a.preco - b.preco); // ordem descrescente
+  salvarProdutos();
+  limpar();
+  mostrarProdutos();
+}
+
+carregarProdutos();
+mostrarProdutos();
+</script>
+</body>
+</html>
